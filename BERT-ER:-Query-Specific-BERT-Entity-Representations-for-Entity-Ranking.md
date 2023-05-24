@@ -32,4 +32,21 @@ All data associated with this work is licensed and released under a
 | [CAR](https://universitysystemnh-my.sharepoint.com/:u:/g/personal/sc1242_usnh_edu/ETpgkFKoeEBNtdOv6SOC1ZIBCXsn15dZ7KigjT0rmP-bbQ?e=sxLvvz) | Data, runs, and trained models for TREC CAR dataset.|
 | DBpedia-Entity v2 [[Part 1]](https://universitysystemnh-my.sharepoint.com/:u:/g/personal/sc1242_usnh_edu/EdZt6AA-aMBMmkRiCj4IlM0B63bTUIdVLbiuHPk6w9985A?e=MUwbuI) [[Part 2]](https://universitysystemnh-my.sharepoint.com/:u:/g/personal/sc1242_usnh_edu/EbqjQHgrJlhJoKfX-0_cIaYBm6ix1SX-81Wj-tZXnGCs_w?e=5gskwg)| Data, runs, and trained models for DBpedia-Entity v2 dataset.|
 | [Embeddings](https://universitysystemnh-my.sharepoint.com/:u:/g/personal/sc1242_usnh_edu/ETRbJhxRPeJCtOBoiyl_6CcB2IXsMdw5MuwzBLSU5sKmoQ?e=8AGz7L) |  Mapping from CAR EntityIds to Wikipedia2Vec/E-BERT/ERNIE embeddings.|
+| [Indexes](https://github.com/shubham526/SIGIR2021-Entity-Retrieval/wiki/Entity-Retrieval-Using-Fine-Grained-Entity-Aspects#121-pre-built-lucene-indexes) |  Pre-built Lucene indexes for Wikipedia used in this work.|
 
+:exclamation: **Data leakage for TREC CAR**
+
+In the construction of the CAR `AllButBenchmark` dataset, the organizers utilized several metadata fields, one of which was `inlinks` (links from other Wikipedia pages to the current page). The ground truth for each query was created by incorporating all entity links from the corresponding article. Consequently, all true entities possess an `inlink` from the query entity.
+
+However, the `page` index we used only contained full text and lacked meta fields. This led to a conundrum when calculating the entity expansion (such as ECM, ECM-RM, ECM-Psg), where we relied on inlinks from the entity index. One of the complications arose from the fact that we couldn't exclude all query entities from inlinks because any page could potentially serve as a query. For instance, a page titled "Large Train" could be a valid query.
+
+To overcome these challenges, we implemented a solution referred to as "killed" runs. The essence of this solution lies in the careful construction of an expansion distribution over entities, where we always filter out the query entity - in other words, any entity that has the same ID as the query entity. This methodology involves developing versions of the entity link expansion similar to RM3 (where you divide by the total number of entity mentions).
+
+In addition, we experimented with an NER `PageViaSection` approach. This method deploys section path queries for each section, following which, it aggregates all rankings via either Reciprocal Rank (RecipRank) or Rank Score Normalization, as used in RM3. In the latter case, the scores are represented as a renormalized multinomial distribution.
+
+:exclamation: **New results/data for BERT-ER on TREC CAR**
+Following the identification of the data leakage described above, we re-ran our code using new runs on TREC CAR. You can find the new runs, data, models, etc. for the CAR dataset below.
+
+| Resource | Comments |
+|:--------|:-------------|
+| [CAR](https://universitysystemnh-my.sharepoint.com/:u:/g/personal/sc1242_usnh_edu/ETpgkFKoeEBNtdOv6SOC1ZIBCXsn15dZ7KigjT0rmP-bbQ?e=sxLvvz) | New data, runs, and trained models for TREC CAR dataset.|
