@@ -45,8 +45,27 @@ To overcome these challenges, we implemented a solution referred to as "killed" 
 In addition, we experimented with an NER `PageViaSection` approach. This method deploys section path queries for each section, following which, it aggregates all rankings via either Reciprocal Rank (RecipRank) or Rank Score Normalization, as used in RM3. In the latter case, the scores are represented as a renormalized multinomial distribution.
 
 :exclamation: **New results/data for BERT-ER on TREC CAR**
+
 Following the identification of the data leakage described above, we re-ran our code using new runs on TREC CAR. You can find the new runs, data, models, etc. for the CAR dataset below.
 
 | Resource | Comments |
 |:--------|:-------------|
 | [CAR](https://universitysystemnh-my.sharepoint.com/:u:/g/personal/sc1242_usnh_edu/ETpgkFKoeEBNtdOv6SOC1ZIBCXsn15dZ7KigjT0rmP-bbQ?e=sxLvvz) | New data, runs, and trained models for TREC CAR dataset.|
+
+## 2. How do I create the Wikipedia indexes used in this work myself?
+
+The code to create the various indexes used in this work can be found [here](https://github.com/laura-dietz/trec-car-methods). See the README of the repository for how to use the code. 
+
+## 3. Necessary Installations
+
+**Coding.** The code is partially in Java and partially in Python. Hence, you would need both Java and Python installed on your system. The code has been tested using **Java openJDK 13** and **Python 3.7**. 
+
+**Libraries.** To run the code, the following libraries need to be installed:
+1. **TREC CAR Tools.** The TREC CAR data can be read using the official `trec-car-tools`. The Python code for creating [QueryId &rarr; Query](https://github.com/shubham526/SIGIR2021-Entity-Retrieval/blob/master/python/create_query_id_to_name_mapping.py) and [EntityId &rarr; EntityName](https://github.com/shubham526/SIGIR2021-Entity-Retrieval/blob/master/python/create_entity_id_to_name_mapping.py) mappings requires `trec-car-tools` to read the TREC CAR data. It can be installed via pip as follows: `pip install trec-car-tools`. For more information, [read the documentation](https://trec-car-tools.readthedocs.io/en/latest/), and [see the Github repository](https://github.com/TREMA-UNH/trec-car-tools).
+2. **TagMe Entity Linker.** We use the TagMe entity linker to [entity link the queries](https://github.com/shubham526/SIGIR2021-Entity-Retrieval/blob/master/python/create_query_annotations.py). It can be installed via pip as follows: `pip install tagme`. For more details, [read the documentation](https://pypi.org/project/tagme/), [see the demo](https://tagme.d4science.org/tagme/), and [read the paper](https://dl.acm.org/doi/pdf/10.1145/1871437.1871689?casa_token=dUr_eu7goxQAAAAA%3A5dwXjRtjVbwFHfVfaGc3o56VqiqHbdNGQGHthth1KoQYUxmH1uF_VPUaw2H_IFfoZX-FdlkqgKk).
+
+**Install Java Code.** To install the Java code, you need Maven. We tested the code using Maven v3.6.3. 
+- Clone this repository using `git clone`. 
+- Inside the repository, there are two folders: java (containing the java code) and python (containing the python code). From the java directory, run the following command: `mvn clean install`. This should create a jar file called `SIGIR2022-BERT-ER-1.0-SNAPSHOT-jar-with-dependencies.jar` inside `java/target`.
+
+The Python scripts have a help function which may be called using the `--help` option with the script. For example, `python create_train_data.py --help`.
