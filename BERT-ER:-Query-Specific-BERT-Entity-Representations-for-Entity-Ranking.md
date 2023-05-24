@@ -35,7 +35,7 @@ All data associated with this work is licensed and released under a
 | [Indexes](https://github.com/shubham526/SIGIR2021-Entity-Retrieval/wiki/Entity-Retrieval-Using-Fine-Grained-Entity-Aspects#121-pre-built-lucene-indexes) |  Pre-built Lucene indexes for Wikipedia used in this work.|
 | [Entity2Psg](https://github.com/shubham526/SIGIR2021-Entity-Retrieval/wiki/Entity-Retrieval-Using-Fine-Grained-Entity-Aspects#121-pre-built-lucene-indexes) |  TSV file of mapping from EntityId to List[PassageId] (which passages in the corpus contain this entity).|
 
-:exclamation: **Data leakage for TREC CAR**
+## 2. :exclamation: **Data leakage for TREC CAR**
 
 In the construction of the CAR `AllButBenchmark` dataset, the organizers utilized several metadata fields, one of which was `inlinks` (links from other Wikipedia pages to the current page). The ground truth for each query was created by incorporating all entity links from the corresponding article. Consequently, all true entities possess an `inlink` from the query entity.
 
@@ -45,19 +45,19 @@ To overcome these challenges, we implemented a solution referred to as "killed" 
 
 In addition, we experimented with an NER `PageViaSection` approach. This method deploys section path queries for each section, following which, it aggregates all rankings via either Reciprocal Rank (RecipRank) or Rank Score Normalization, as used in RM3. In the latter case, the scores are represented as a renormalized multinomial distribution.
 
-:exclamation: **New results/data for BERT-ER on TREC CAR**
+## 3. :exclamation: **New results/data for BERT-ER on TREC CAR**
 
 Following the identification of the data leakage described above, we re-ran our code using new runs on TREC CAR. You can find the new runs, data, models, etc. for the CAR dataset below.
 
 | Resource | Comments |
 |:--------|:-------------|
-| [CAR](https://universitysystemnh-my.sharepoint.com/:u:/g/personal/sc1242_usnh_edu/ETpgkFKoeEBNtdOv6SOC1ZIBCXsn15dZ7KigjT0rmP-bbQ?e=sxLvvz) | New data, runs, and trained models for TREC CAR dataset.|
+| [CAR](https://universitysystemnh-my.sharepoint.com/:u:/g/personal/sc1242_usnh_edu/EW9WJ_NvxZ1Kvj3hQ738TVYBno8FOGc17xRomEUoc9rwDQ?e=dzsWbY) | New data, runs, and trained models for TREC CAR dataset.|
 
-## 2. How do I create the Wikipedia indexes used in this work myself?
+## 4. How do I create the Wikipedia indexes used in this work myself?
 
 The code to create the various indexes used in this work can be found [here](https://github.com/laura-dietz/trec-car-methods). See the README of the repository for how to use the code. 
 
-## 3. Necessary Installations
+## 5. Necessary Installations
 
 **Coding.** The code is partially in Java and partially in Python. Hence, you would need both Java and Python installed on your system. The code has been tested using **Java openJDK 13** and **Python 3.7**. 
 
@@ -71,10 +71,10 @@ The code to create the various indexes used in this work can be found [here](htt
 
 The Python scripts have a help function which may be called using the `--help` option with the script. For example, `python create_train_data.py --help`.
 
-## 4. Create the initial resources
+## 6. Create the initial resources
 Before running the code to produce the run files (features), we need several resources such as indexes, entity-linked queries, QueryID/Query mappings, etc. Below, we detail how to create these resources. 
 
-### 4.1. Indexes
+### 6.1. Indexes
 From a Wikipedia dump and a text corpus, we extract the following types of information which are used to derive features for the BERT-ER++ framework.
 - **Page**: Full-text of Wikipedia pages, including all visible text including title, headings, and content paragraphs.
 - **Entity**: Knowledge graph representation of entities using only
@@ -87,7 +87,7 @@ pages) and derive paragraph index from the `paragraphCorpus`.
 
 **Code.** The code to create the above types of indexes can be found [here](https://github.com/laura-dietz/trec-car-methods). Please read the README of the repository for how to use the code. 
 
-### 4.2. Create a TSV File of Mappings 
+### 6.2. Create a TSV file of mappings 
 1. [Mapping from QueryIds to Queries](https://github.com/shubham526/SIGIR2021-Entity-Retrieval/blob/master/python/create_query_id_to_name_mapping.py)
 ```
 python3 create_query_id_to_name_mapping.py --outlines $outlines_file --output $output_file --query-model $query_model
@@ -117,7 +117,7 @@ def read_tsv(file: str) -> Dict[str, str]:
 ```
 Analogously, `read_tsv` may also be written in another language such as Java.
 
-### 4.3. Create a TSV File of Query Annotations
+### 6.3. Create a TSV file of query annotations
 The baselines based on [GEEER](https://arxiv.org/abs/2005.02843) in our paper need entity link annotations for the queries. We use TagMe entity linker for this purpose.
 ```
 python3 create_query_annotations.py --queries $queries_file --save $output_file
@@ -135,7 +135,7 @@ python3 create_query_annotations.py --queries $queries_file --save $output_file
 
 The entity annotation can be loaded using Python's `json` module: `json.loads(annotation)`. 
 
-### 4.4. Create an entity-support passage run file
+### 6.4. Create an entity-support passage run file
 We use the method `EntityContextNeighbors` (the best performing feature) from [Chatterjee et al., 2019](https://www.dcs.gla.ac.uk/~shubham/talks/presentations/chatterjee-ictir-2019.pdf) to create the entity-support passage run file used in this work.
 ```
 java -jar SIGIR2022-BERT-ER-1.0-SNAPSHOT-jar-with-dependencies.jar make-support-psg-run $mode $indexDir $entityPassageFile $entityRunFile $entityFile $queryIdToNameFile $entityIdToNameFile $stopWordsFile $outFile $parallel 
@@ -151,6 +151,11 @@ java -jar SIGIR2022-BERT-ER-1.0-SNAPSHOT-jar-with-dependencies.jar make-support-
 - `parallel`: Whether to run the code in parallel. Use `-Djava.util.concurrent.ForkJoinPool.common.parallelism=N` to set the number of threads.
 
 All the above data can be downloaded from the links above.
+
+### 6.5. Create the TSV file of entity descriptions
+The paper uses several types of entity descriptions to fine-tune BERT for entity ranking. The code to create TSV files with these descriptions can be found in the `java` folder. First, install the java code using Maven as described above. Then, follow the instructions below to create the entity descriptions files. 
+
+### 6.6. Create train and test data to fine-tune BERT for entity ranking using various descriptions
 
 ## 5. Baselines
 Below, we detail how to use our code to reproduce some of the baselines used in this work.
