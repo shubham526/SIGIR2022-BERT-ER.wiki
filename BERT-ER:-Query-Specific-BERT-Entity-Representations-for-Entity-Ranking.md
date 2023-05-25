@@ -153,9 +153,66 @@ java -jar SIGIR2022-BERT-ER-1.0-SNAPSHOT-jar-with-dependencies.jar make-support-
 All the above data can be downloaded from the links above.
 
 ### 6.5. Create the TSV file of entity descriptions
-The paper uses several types of entity descriptions to fine-tune BERT for entity ranking. The code to create TSV files with these descriptions can be found in the `java` folder. First, install the java code using Maven as described above. Then, follow the instructions below to create the entity descriptions files. 
+The paper uses several types of entity descriptions to fine-tune BERT for entity ranking. The code to create TSV files with these descriptions can be found in the `java` folder. First, install the Java code using Maven as described above. 
+
+To create the entity description files, run the JAR file created after installing the Java code. The general syntax for running the JAR file is: `java <JarFile>.jar <mode> <type> <arguments>`. 
+
+- Available modes: `train`, `dev`, and `test`. 
+- Available types: `SupportPsg`, `LeadText`, `AspectCandidateSet`, `AspectSupportPsg`, `BM25Psg`, `ECNRun`
+
+Run the JAR file with <mode> <type> to see the arguments for the mode and type. For example, running `java -jar SIGIR2022-BERT-ER-1.0-SNAPSHOT-jar-with-dependencies.jar make-support-psg-run train BM25Psg` displays the following message:
+```
+BM25Psg:
+  <paraIndex>: Path to the paragraph index file.
+  <entityParaFile>: Path to the entity paragraph file.
+  <entityFile>: Path to the entity file.
+  <queriesFile>: Path to the queries file.
+  <entitiesFile>: Path to the entities file.
+  <stopWordsFile>: Path to the stop words file.
+  <outFile>: Path to the output file.
+  <parallel>: Whether to run in parallel (true/false).
+
+```
+
+The code will produce a TSV file of the format `<QueryId>\t<EntityId>\t<Description>`. The description is a JSON-encoded string with the following keys: `score`, `aspect_id`, `text`, and `para_id`. Depending on the type of description, some of these fields will be empty. For example, for a BM25 description, the field `aspect_id` will be empty. Also, the field `score` might be zero if this file is created using a positive/negative entities file (see below) for training data. This is because the positive/negative entities are not ranked and hence do not have a score. The fields are included in the TSV file as metadata; we are not really using them anywhere. 
+
+An example line from the TSV file created using positive entities file for BM25 description:
+```
+enwiki:Polyelectrolyte	enwiki:Shutter%20(photography)	{"score":0,"aspect_id":" ","text":"In photography, the shutter-release button (sometimes just shutter release or shutter button) is a push-button found on many cameras, used to take a picture. When pressed, the shutter of the camera is \"released\", so that it opens to capture a picture, and then closes, allowing an exposure time as determined by the shutter speed setting (which may be automatic).  Some cameras also utilize an electronic shutter, as opposed to a mechanical shutter. ","para_id":"f3a105c6a95997d3c3298291c3dc0d80503ff08d"}
+
+```
+
+:exclamation: **Note.** 
+- The argument `paraIndex` above is actually an index of entity aspect linked CAR corpus. You can download a pre-built Lucene index from the links above. 
+- The argument `entityFile` is the file containing the positive/negative entities. The files are included in the data available for download above. Alternatively, you can use the scripts [car_make_neg_entity_file.py](https://github.com/shubham526/SIGIR2022-BERT-ER/blob/main/python/car_make_neg_entity_file.py) and [dbpedia_make_pos_neg_entity_file_for_train_data.py](https://github.com/shubham526/SIGIR2022-BERT-ER/blob/main/python/dbpedia_make_pos_neg_entity_file_for_train_data.py) to create them. Run the scripts with the `--help` argument to see the arguments for the scripts.
+- The argument **must** be specified in the order they are printed in the help message. 
 
 ### 6.6. Create train and test data to fine-tune BERT for entity ranking using various descriptions
+
+1. **Create train data:** 
+```
+python3 make_train_data.py $type $pos_ent_data $neg_ent_data $k $queries, $save_dir
+```
+- `type`: One of (pairwise|pointwise).
+- `pos_ent_data`: File containing descriptions of positive examples (created as above).
+- `neg_ent_data`: File containing descriptions of negative examples (created as above).
+- `k`: Number of positive and negative entities to consider while making the data.
+- `queries`: File containing queries.
+- `save_dir`: Directory where to save.
+
+2. **Create dev or test data:**
+```
+python3 make_dev_or_test_data.py $entity_data $queries $qrels $save_dir
+```
+- `entity_data`: File containing descriptions of entities.
+- `qrels`: Qrels file.
+- `queries`: File containing queries.
+- `save_dir`: Directory where to save.
+
+The above code will create the data in JSON-L format (each line is a JSON encoded string). An example data string using BM25Psg is below:
+```
+{"doc": "The supercritical CO acts selectively on the caffeine, releasing the alkaloid and nothing else. Water-soaked coffee beans are placed in an extraction vessel. The extractor is then sealed and supercritical CO is forced into the coffee at pressures of 1,000 pounds per square inch to extract the caffeine. The CO acts as the solvent to dissolve and draw the caffeine from the coffee beans, leaving the larger-molecule flavor components behind. The caffeine-laden CO is then transferred to another container called the absorption chamber where the pressure is released and the CO returns to its gaseous state and evaporates, leaving the caffeine behind. The caffeine is removed from the CO using charcoal filters, and the caffeine free CO is pumped back into a pressurized container for reuse on another batch of beans. This process has the advantage that it avoids the use of potentially harmful substances. Because of its cost, this process is primarily used to decaffeinate large quantities of commercial-grade, less-exotic coffee found in grocery stores.", "label": 1, "query_id": "enwiki:Decaffeination", "query": "Decaffeination", "doc_id": "enwiki:Charcoal"}
+```
 
 ## 5. Baselines
 Below, we detail how to use our code to reproduce some of the baselines used in this work.
@@ -198,4 +255,16 @@ python3 geeer_entity_rerank.py $run $annotations $embeddings $embedding_method $
 - `name2id`: EntityName to EntityId mappings.
 - `k`: Top-K entities to re-rank from run file.
 - `save`: Output run file (re-ranked).
+
+## 6. BERT-based features for Learning-To-Rank
+In the paper, we fine-tune BERT for entity ranking using various descriptions, the combine them with other features using LTR. To create the BERT-based features, use the code [here](https://github.com/shubham526/SIGIR2022-BERT-ER/tree/main/python/bert_ranking). Run the code in a similar way as described for `BERT-LeadText++` above. The only difference will be that we would use the train/test data created using a different description. 
+
+## 7. Other entity features ("++" features)
+The "++" features are created using the various types of indexes described above. The repository contains a bash script called `query_car.sh`. Change the values in the script to correctly point to the resources on your system. Then execute the script as follows: `./query_car.sh page` for page-level runs and `./query_car.sh section` for section-level runs. 
+
+## 8. Learning-to-Rank
+We perform our learning-to-rank experiments using the toolkit `ranklips`. Read about it [here](https://www.cs.unh.edu/~dietz/rank-lips/).
+
+## Acknowledgement
+This material is based upon work supported by the National Science Foundation under Grant No. 1846017. Any opinions, findings, and conclusions, or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the National Science Foundation.
 
