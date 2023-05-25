@@ -265,6 +265,14 @@ The "++" features are created using the various types of indexes described above
 ## 8. Learning-to-Rank
 We perform our learning-to-rank experiments using the toolkit `ranklips`. Read about it [here](https://www.cs.unh.edu/~dietz/rank-lips/).
 
+## 9. Utility bash scripts
+We provide some utility bash scripts to automate some of the data creation in this work. See the `bash` folder in this repository. The folder includes the following scripts:
+1. [**divide_file_by_dataset.sh**](https://github.com/shubham526/SIGIR2022-BERT-ER/blob/main/bash/divide_file_by_dataset.sh): Divide the DBpedia runs by subsets (INEX_LD, QALD2, etc.). Execute the script without arguments to display usage instructions.
+2. [**make_bert_data.sh**](https://github.com/shubham526/SIGIR2022-BERT-ER/blob/main/bash/make_bert_data.sh): Script to automate the creation of the train/test data using various entity description files. Change the arguments to point to the correct resources on your system. 
+3. [**make_data_files.sh**](https://github.com/shubham526/SIGIR2022-BERT-ER/blob/main/bash/make_data_files.sh): Script to automate the creation of description files. Change the arguments to point to the correct resources on your system.
+4. [**train.sh**](https://github.com/shubham526/SIGIR2022-BERT-ER/blob/main/bash/train.sh): Script to automate 5-fold CV for training. 
+5. [**inference.sh**](https://github.com/shubham526/SIGIR2022-BERT-ER/blob/main/bash/inference.sh): Script to automate inference on models trained using 5-fold CV.
+
 ## Acknowledgement
 This material is based upon work supported by the National Science Foundation under Grant No. 1846017. Any opinions, findings, and conclusions, or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the National Science Foundation.
 
